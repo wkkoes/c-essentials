@@ -1,1 +1,4 @@
 app
+*.o
+*.out
+.vscode/
