@@ -7,10 +7,17 @@ void fsm_init(struct fsm_ctx *ctx)
     {
         return;
     }
+    ctx->state = STATE_DISABLED;
+    ctx->is_homed = false;
+    ctx->fault_count = 0;
+}
 
-        ctx->state = STATE_DISABLED;
-        ctx->is_homed = false;
-        ctx->fault_count = 0;
+static bool enter_fault(struct fsm_ctx *ctx)
+{
+    ctx->state = STATE_FAULT;
+    ctx->is_homed = false;
+    ctx->fault_count++;
+    return true;
 }
 
 static bool handle_disabled(struct fsm_ctx *ctx, fsm_event_t ev)
@@ -33,10 +40,7 @@ static bool handle_disabled(struct fsm_ctx *ctx, fsm_event_t ev)
         
 
         case EV_FAULT:
-            ctx->state = STATE_FAULT;
-            ctx->is_homed = false;
-            ctx->fault_count++;
-            return true;
+            return enter_fault(ctx);
         
         case EV_DISABLE:
         case EV_HOMING_DONE:
@@ -62,10 +66,7 @@ static bool handle_homing(struct fsm_ctx *ctx, fsm_event_t ev)
             return true;
         
         case EV_FAULT:
-            ctx->state = STATE_FAULT;
-            ctx->is_homed = false; 
-            ctx->fault_count++;
-            return true;
+            return enter_fault(ctx);
 
         case EV_ENABLE:
         case EV_START_HOMING:
@@ -81,14 +82,10 @@ static bool handle_enabled(struct fsm_ctx *ctx, fsm_event_t ev)
     {
         case EV_DISABLE:
             ctx->state = STATE_DISABLED;
-            ctx->is_homed = true;
             return true;
 
         case EV_FAULT:
-            ctx->state = STATE_FAULT;
-            ctx->is_homed = false;
-            ctx->fault_count++;
-            return true;
+            return enter_fault(ctx);
 
         case EV_CLEAR_FAULT:
         case EV_ENABLE:
@@ -139,9 +136,8 @@ bool fsm_dispatch(struct fsm_ctx *ctx, fsm_event_t ev)
 
         case STATE_FAULT:
             return handle_fault(ctx, ev);
-
-        }
-        return false;
+    }
+    return false;
 }
 
 const char *fsm_state_name(fsm_state_t state)
@@ -164,3 +160,4 @@ const char *fsm_state_name(fsm_state_t state)
             return "UNKNOWN";
     }
 }
+
