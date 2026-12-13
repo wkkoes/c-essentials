@@ -1,4 +1,11 @@
+# Compiled binaries & build artifacts
 app
+test_*
+!test_*.c
+!test_*.h
 *.o
 *.out
+*.exe
+
+# Editor
 .vscode/
