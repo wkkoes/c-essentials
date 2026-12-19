@@ -85,7 +85,7 @@ static bool handle_enabled(struct fsm_ctx *ctx, fsm_event_t ev)
             return true;
 
         case EV_FAULT:
-            return enter_fault(ctx);
+            return enter_fault(ctx);    
 
         case EV_CLEAR_FAULT:
         case EV_ENABLE:
