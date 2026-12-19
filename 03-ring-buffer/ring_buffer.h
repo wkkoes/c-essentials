@@ -24,6 +24,7 @@ typedef struct {
 
 rb_status_t rb_init(ring_buffer_t *rb, uint8_t *buffer, size_t capacity);
 rb_status_t rb_reset(ring_buffer_t *rb);
+
 rb_status_t rb_push(ring_buffer_t *rb, uint8_t data);
 rb_status_t rb_pop(ring_buffer_t *rb, uint8_t *out);
 rb_status_t rb_peek(const ring_buffer_t *rb, uint8_t *out);
