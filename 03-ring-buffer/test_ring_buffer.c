@@ -67,12 +67,65 @@ static void test_push_pop(void)
     assert(rb_is_empty(&rb) == true);
 }
 
+static void test_wraparound(void)
+{
+    ring_buffer_t rb;
+    uint8_t buffer[4] = {0};
+    uint8_t out = 0;
+
+    assert(rb_init(&rb, buffer, 4) == RB_OK);
+
+    assert(rb_push(&rb, 0x01) == RB_OK);
+    assert(rb_push(&rb, 0x02) == RB_OK);
+    assert(rb_push(&rb, 0x03) == RB_OK); //head = 3
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x01);
+    assert(rb_count(&rb) == 2);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x02);
+    assert(rb_count(&rb) == 1); //tail = 2
+
+    assert(rb_push(&rb, 0x04) == RB_OK);
+    assert(rb_push(&rb, 0x05) == RB_OK);
+    assert(rb_push(&rb, 0x06) == RB_OK); //head = 6
+
+    assert(rb_count(&rb) == 4);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x03);
+    assert(rb_count(&rb) == 3);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x04);
+    assert(rb_count(&rb) == 2);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x05);
+    assert(rb_count(&rb) == 1);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x06);
+
+    assert(rb_is_empty(&rb) == true);
+
+    //loop test
+    for(uint8_t i = 0; i < 50; i++)
+    {
+        assert(rb_push(&rb, i) == RB_OK);
+        assert(rb_pop(&rb, &out) == RB_OK);
+        assert(out == i);
+    }
+
+}
 
 
 int main(void)
 {
     test_init();
     test_push_pop();
+    test_wraparound();
 
     printf("Tests done\n");
     return 0;
