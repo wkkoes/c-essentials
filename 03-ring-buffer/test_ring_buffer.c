@@ -117,8 +117,41 @@ static void test_wraparound(void)
         assert(rb_pop(&rb, &out) == RB_OK);
         assert(out == i);
     }
+}
+
+static void test_reset_and_nulls(void)
+{
+    ring_buffer_t rb;
+    uint8_t buffer[4] = {0};
+    uint8_t out = 0;
+
+    assert(rb_init(&rb, buffer, 4) == RB_OK);
+
+    assert(rb_push(&rb, 0x01) == RB_OK);
+    assert(rb_push(&rb, 0x02) == RB_OK);
+
+    assert(rb_reset(&rb) == RB_OK);
+    assert(rb_is_empty(&rb) == true);
+    assert(rb_count(&rb) == 0);
+
+    assert(rb_push(&rb, 0x11) == RB_OK);
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0x11);
+    assert(rb_count(&rb) == 0);
+
+    //NULL behaviour
+    assert(rb_reset(NULL) == RB_ERR_NULL);
+    assert(rb_push(NULL, 0x01) == RB_ERR_NULL);
+    assert(rb_pop(&rb, NULL) == RB_ERR_NULL);
+    assert(rb_peek(&rb, NULL) == RB_ERR_NULL);
+    assert(rb_count(NULL) == 0);
+    assert(rb_free_slots(NULL) == 0);
+    assert(rb_is_empty(NULL) == true);
+    assert(rb_is_full(NULL) == false);
 
 }
+
+
 
 
 int main(void)
@@ -126,7 +159,8 @@ int main(void)
     test_init();
     test_push_pop();
     test_wraparound();
-
+    test_reset_and_nulls();
+ 
     printf("Tests done\n");
     return 0;
 }
