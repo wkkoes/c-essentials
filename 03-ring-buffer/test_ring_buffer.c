@@ -1,5 +1,6 @@
 #include "ring_buffer.h"
 #include <stdio.h>
+#include <stdint.h>
 #include <assert.h>
 
 
@@ -125,6 +126,8 @@ static void test_reset_and_nulls(void)
     uint8_t buffer[4] = {0};
     uint8_t out = 0;
 
+    ring_buffer_t rb_uninit = {0};
+
     assert(rb_init(&rb, buffer, 4) == RB_OK);
 
     assert(rb_push(&rb, 0x01) == RB_OK);
@@ -143,15 +146,53 @@ static void test_reset_and_nulls(void)
     assert(rb_reset(NULL) == RB_ERR_NULL);
     assert(rb_push(NULL, 0x01) == RB_ERR_NULL);
     assert(rb_pop(&rb, NULL) == RB_ERR_NULL);
+    assert(rb_pop(NULL, &out) == RB_ERR_NULL);
     assert(rb_peek(&rb, NULL) == RB_ERR_NULL);
+    assert(rb_peek(NULL, &out) == RB_ERR_NULL);
     assert(rb_count(NULL) == 0);
     assert(rb_free_slots(NULL) == 0);
     assert(rb_is_empty(NULL) == true);
     assert(rb_is_full(NULL) == false);
+    assert(rb_push(&rb_uninit, 0x01) == RB_ERR_NULL);
 
 }
 
+static void test_index_overflow(void)
+{
+    ring_buffer_t rb;
+    uint8_t buffer[4] = {0};
+    uint8_t out = 0;
 
+    assert(rb_init(&rb, buffer, 4) == RB_OK);
+
+    rb.head = SIZE_MAX - 1;
+    rb.tail = SIZE_MAX - 1;
+
+    assert(rb_push(&rb, 0xA1) == RB_OK); //head = SIZE_MAX
+    assert(rb_push(&rb, 0xA2) == RB_OK); //head = 0
+    assert(rb_push(&rb, 0xA3) == RB_OK); //head = 1
+    assert(rb_push(&rb, 0xA4) == RB_OK); //head = 2
+
+    assert(rb.tail == SIZE_MAX -1);
+    assert(rb_is_full(&rb) == true);
+    assert(rb_count(&rb) == 4);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0xA1);
+    assert(rb_count(&rb) == 3);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0xA2);
+    assert(rb_count(&rb) == 2);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0xA3);
+    assert(rb_count(&rb) == 1);
+
+    assert(rb_pop(&rb, &out) == RB_OK);
+    assert(out == 0xA4);
+    assert(rb_is_empty(&rb) == true);
+}
 
 
 int main(void)
@@ -160,6 +201,7 @@ int main(void)
     test_push_pop();
     test_wraparound();
     test_reset_and_nulls();
+    test_index_overflow();
  
     printf("Tests done\n");
     return 0;
