@@ -195,7 +195,42 @@ static void test_index_overflow(void)
     assert(rb_is_empty(&rb) == true);
 }
 
+static void test_write_read(void)
+{
+    ring_buffer_t rb;
+    uint8_t buffer[8] = {0};
+    uint8_t out[10] = {0};
 
+    assert(rb_init(&rb, buffer, 8) == RB_OK);
+
+    //casual write and partial read
+    const uint8_t in1[4] = {1, 2, 3, 4};
+    
+    assert(rb_write(&rb, in1, 4) == 4);
+    assert(rb_read(&rb, out, 2) == 2);
+    assert(memcmp(out, in1, 2) == 0);
+
+    //folding + clamp rb_write
+    const uint8_t in2[8] = {5, 6, 7, 8, 9, 10, 11, 12};
+    assert(rb_write(&rb, in2, 8) == 6);
+    assert(rb_is_full(&rb) == true);
+
+    //folding + clamp rb_read
+    assert(rb_read(&rb, out, 10) == 8);
+
+    uint8_t expected[8] = {3, 4, 5, 6, 7, 8, 9, 10};
+    assert(memcmp(out, expected, 8) == 0);
+    assert(rb_is_empty(&rb) == true);
+
+    //NULL behaviour
+    assert(rb_write(NULL, in1, 4) == 0);
+    assert(rb_write(&rb, NULL, 4) == 0);
+    assert(rb_write(&rb, in1, 0) == 0);
+
+    assert(rb_read(NULL, out, 4) == 0);
+    assert(rb_read(&rb, NULL, 4) == 0);
+    assert(rb_read(&rb, out, 0) == 0);
+}
 
 
 int main(void)
@@ -205,6 +240,7 @@ int main(void)
     test_wraparound();
     test_reset_and_nulls();
     test_index_overflow();
+    test_write_read();
  
     printf("Tests done\n");
     return 0;
