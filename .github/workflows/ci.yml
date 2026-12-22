@@ -1,0 +1,16 @@
+name: C CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run ring-buffer tests (ASan + UBSan)
+        run: make -C 03-ring-buffer test
