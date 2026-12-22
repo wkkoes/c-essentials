@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <assert.h>
+#include <string.h>
 
 
 static void test_init(void)
@@ -193,6 +194,8 @@ static void test_index_overflow(void)
     assert(out == 0xA4);
     assert(rb_is_empty(&rb) == true);
 }
+
+
 
 
 int main(void)

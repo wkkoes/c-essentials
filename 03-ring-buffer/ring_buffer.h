@@ -35,5 +35,8 @@ bool rb_is_full(const ring_buffer_t *rb);
 size_t rb_count(const ring_buffer_t *rb);
 size_t rb_free_slots(const ring_buffer_t *rb);
 
+size_t rb_write(ring_buffer_t *rb, const uint8_t *data, size_t length);
+size_t rb_read(ring_buffer_t *rb, uint8_t *out, size_t length);
+
 
 #endif /* RING_BUFFER_H */
