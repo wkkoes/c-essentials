@@ -1,6 +1,6 @@
 # Byte Ring Buffer (C11)
 
-![C CI](https://github.com/TWOJ_NICK/c-essentials/actions/workflows/ci.yml/badge.svg)
+![C CI](https://github.com/wkkoes/c-essentials/actions/workflows/ci.yml/badge.svg)
 
 Lightweight, caller-allocated byte ring buffer designed for embedded systems, modeled after the Linux kernel `kfifo` design.
 
