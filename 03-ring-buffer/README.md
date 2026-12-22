@@ -1,5 +1,7 @@
 # Byte Ring Buffer (C11)
 
+![C CI](https://github.com/TWOJ_NICK/c-essentials/actions/workflows/ci.yml/badge.svg)
+
 Lightweight, caller-allocated byte ring buffer designed for embedded systems, modeled after the Linux kernel `kfifo` design.
 
 ## Key Design Choices
@@ -42,3 +44,15 @@ uint8_t rx[4] = {0};
 
 size_t written = rb_write(&rb, tx, sizeof(tx));
 size_t read    = rb_read(&rb, rx, sizeof(rx));
+```
+
+## Build & Tests
+
+Unit tests cover initialization, wraparound, `SIZE_MAX` index overflow, block transfers, and `NULL`/edge-case handling, compiled with strict C11 warnings (`-Wall -Wextra -Werror -Wpedantic -Wconversion`) and Address/UndefinedBehavior Sanitizers (`ASan` + `UBSan`).
+
+```bash
+make test
+make clean
+```
+
+Automatically verified on every push via GitHub Actions CI.
